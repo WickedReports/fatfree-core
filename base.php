@@ -2671,8 +2671,13 @@ class Cache extends Prefab {
 			case 'xcache':
 				return xcache_set($ndx,$data,$ttl);
 			case 'folder':
-				return $fw->write($parts[1].
-					str_replace(['/','\\'],'',$ndx),$data);
+				$file=$parts[1].str_replace(['/','\\'],'',$ndx);
+				$tmp=$file.'.'.uniqid('',TRUE).'.tmp';
+				$written=$fw->write($tmp,$data);
+				if ($written!==FALSE && @rename($tmp,$file))
+					return $written;
+				@unlink($tmp);
+				return FALSE;
 		}
 		return FALSE;
 	}
